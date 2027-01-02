@@ -1,0 +1,252 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101d32">
+<title>Flight book | Moon lander</title><style>/* MIT License */
+:root { --ink:#14273e; --dim:#425767; --paper:#f8f6ef; --line:#c6c9c4; --sea:#096559; --amber:#ffbd66; }
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; color:var(--ink); background:var(--paper); font:1rem/1.5 system-ui,sans-serif }
+header { background:#101d32; color:#fff9e8 }
+main,header nav,footer { width:min(1120px,92%); margin:auto }
+nav,footer,.rule,.bar,summary,.brand { display:flex; align-items:center; gap:1rem; flex-wrap:wrap }
+nav { padding-block:1rem }
+nav a,.edition,.primary { text-decoration:none }
+.brand { font-weight:800; letter-spacing:-.04em; font-size:1.2rem; margin-right:auto; gap:.55rem }
+nav a:hover,summary:hover,strong:hover { text-decoration:underline }
+a,button { color:inherit; text-underline-offset:.2em }
+:focus-visible { outline:3px solid #ed732e; outline-offset:3px }
+input { accent-color:var(--sea); min-height:40px; margin:0; width:100%; min-width:0 }
+button,.primary { display:inline-block; text-align:center; cursor:pointer; padding:.68em 1em; background:transparent; border:1px solid #84929b; font:inherit; font-weight:700; border-radius:7px; min-height:44px }
+button:hover { background:#e4e6df }
+button:disabled { opacity:.62; cursor:progress }
+.primary { background:var(--amber); border-color:var(--amber); color:#142237 }
+.primary:hover { background:#ffd091 }
+h1,h2,h3,p { margin:0 }
+h1,h2,h3 { font-family:Georgia,'DejaVu Serif',serif; line-height:1.08; letter-spacing:-.045em }
+h1 { font-size:clamp(2.1rem,5vw,4.35rem) }
+h1 i { color:var(--sea) }
+h2 { font-size:clamp(1.6rem,3vw,2.1rem) }
+h3 { font-size:1.5rem }
+p { color:var(--dim); text-wrap:pretty }
+.cover,.desk,.notes { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:5%; padding:3rem 0 }
+.plate { width:100%; display:block }
+.cover .plate { border-radius:52% 52% 5% 5% / 78% 78% 8% 8% }
+.tag { text-transform:uppercase; font:700 .8rem/1.3 monospace; color:var(--sea); letter-spacing:.1em }
+.cover p,.heading p { font-size:1.18rem; max-width:52ch; margin-top:.8rem }
+.cover .primary { margin-top:1.6rem }
+.tag + h1 { margin-top:.55rem }
+.rule,footer,.turn { justify-content:space-between; border-top:1px solid var(--line); padding-block:1.5rem }
+.shelf { display:grid; gap:1rem; grid-template-columns:repeat(4,1fr) }
+.edition { display:flex; flex-direction:column; border-radius:12px; overflow:hidden; background:#fffef9; border:1px solid var(--line) }
+.edition:hover { border-color:var(--sea); box-shadow:0 6px 20px #14273e14 }
+.inset { padding:1.2rem; display:flex; flex-direction:column; gap:.75rem; flex:1 }
+.inset strong { margin-top:auto; padding-top:.7rem; color:var(--sea) }
+.notes { align-items:start }
+.notes h2 { font-size:1.35rem; margin-bottom:1rem }
+footer { color:var(--dim); font-size:.875rem }
+.heading { padding-top:2rem }
+.heading h1 { font-size:clamp(2.2rem,4.8vw,3.8rem) }
+.heading p { max-width:72ch }
+.desk { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); align-items:start; padding:1.7rem 0; gap:3% }
+.console { display:grid; gap:1rem; min-width:0 }
+.console:only-child,#instrument[hidden] + .console { grid-column:1/-1 }
+.bar { gap:.6rem }
+#setting { width:100%; order:3 }
+#choices { display:grid; gap:.5rem }
+#choices button { text-align:left; font-size:.94rem }
+#result { border-left:3px solid #169886; padding:.7rem 1rem; background:#e3eee6; font-weight:600; white-space:pre-line; overflow-wrap:anywhere; font-size:.96rem }
+#log { overflow-wrap:anywhere; font-weight:600 }
+#instrument { background:#101d32; color:#fff7e2; border-radius:13px; overflow:hidden; font-variant-numeric:tabular-nums }
+.pair { display:flex }
+.panel { flex:1; min-width:0; text-align:center }
+.panel + .panel { border-left:1px solid #43607b }
+.panel h2 { font:700 1rem/1.25 system-ui; padding:.7rem .2rem; color:#ffd799 }
+canvas { display:block; width:100%; height:clamp(230px,31vh,365px) }
+.reading { white-space:pre-line; padding:.6rem 0; font:600 1rem/1.35 monospace; min-height:4.2em }
+.crash { color:#ffa994 }
+.safe { color:#8ce4ca }
+pre { text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; padding:0 .8rem; color:#c1d9e6; font-size:.88rem }
+#transport { border-top:1px solid #486278; padding:.8rem 1rem .2rem }
+#transport .bar { justify-content:space-between }
+#transport button { padding:.4rem .7rem }
+#transport button:hover { background:#334a65 }
+#scrub { accent-color:var(--amber) }
+#clock { font: .9rem monospace }
+details { border-top:1px solid var(--line) }
+summary { padding:1rem 0; cursor:pointer; font-weight:700 }
+summary::before { content:'+'; color:var(--sea); font:700 1.35rem monospace }
+[open] > summary::before { content:'−' }
+details p + p { padding-top:.8rem }
+#editor { padding-bottom:1rem }
+#editor .bar { margin-block:.8rem }
+textarea { display:block; width:100%; height:50vh; font:1rem/1.5 monospace; padding:1.25rem; color:#fff6e3; background:#14273e; border-radius:10px; resize:vertical }
+.turn { font-weight:700 }
+@media (max-width:980px) {
+  .shelf { grid-template-columns:repeat(2,1fr) }
+  .desk { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) }
+  pre { font-size:.75rem }
+}
+@media (max-width:740px) {
+  .cover,.notes,.desk { grid-template-columns:minmax(0,1fr); gap:1rem; padding:1.5rem 0 }
+  .cover .plate { max-width:420px; justify-self:center }
+  header nav { font-size:.86rem; gap:.75rem }
+  .brand { font-size:1rem; gap:.3rem }
+  .brand svg { width:26px }
+  .heading { padding-top:1.2rem }
+  .heading p,.cover p { font-size:1rem }
+  canvas { height:195px }
+  .reading { font-size:.83rem }
+  .console { gap:.75rem }
+  #transport { padding:.6rem .5rem 0 }
+  #clock { font-size:.8rem }
+  #transport .bar { gap:.35rem }
+  #transport button { padding:.34rem .5rem; min-width:40px }
+  pre { line-height:1.4; padding:0 .45rem }
+  .rule .tag { display:none }
+}
+@media (max-width:540px) {
+  .shelf { grid-template-columns:1fr }
+  .edition .plate { max-height:165px }
+  .inset { gap:.5rem }
+  .inset strong { padding-top:.3rem }
+}
+#gap { display:flex; flex-wrap:wrap; gap:.3rem 1rem; align-items:center; justify-content:space-between; padding:.65rem 1rem; background:#1b3a51; font-weight:650; color:#99e7df }
+#cue { color:#ffd799 }
+#guidepost { color:var(--dim) }
+@media (max-width:740px) {
+  #gap { padding:.55rem .65rem; font-size:.87rem }
+  #choices button { font-size:.86rem; padding:.75rem .4rem }
+}
+#transport .bar { display:grid; grid-template-columns:5.3rem auto 1fr auto }
+#clock { text-align:center }
+@media (max-width:680px), (min-width:741px) and (max-width:820px) {
+  #transport .bar { grid-template-columns:minmax(5.3rem,1fr) 1fr 1fr }
+  #clock { grid-row:1; grid-column:1/-1 }
+  #transport button { min-width:44px }
+}
+</style></head>
+<body><header><nav><a class="brand" href="../journey/"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle fill="#ffb663" cx="20" cy="20" r="18"/><path d="M4 28 17 10l5 8 4-5 10 15Z" fill="#142a40"/><path d="M13 21l4-7 3 6-4-1" fill="white"/></svg> Moon lander</a>
+<a href="../journey/">All flights</a><a href="../">Original ↗</a></nav></header>
+<main>
+  <section class="cover"><div><div class="tag">Field notes &nbsp; / &nbsp; 01 — 04</div>
+  <h1>How many ways<br>can a ship <i>fall?</i></h1>
+  <p>Four small experiments in C++. Change one thing, fly it, then wind back to the moment it mattered.</p>
+  <a class="primary" href="../experiments/01-three-futures/">Start with three futures &nbsp; →</a></div><svg viewBox="0 0 420 268" class="plate" aria-hidden="true" style="background:#1d3955">
+  <circle cx="0" cy="0" r="1.4" fill="#97b8c5"/><circle cx="83" cy="49" r="0.75" fill="#97b8c5"/><circle cx="166" cy="160" r="0.75" fill="#97b8c5"/><circle cx="249" cy="100" r="1.4" fill="#97b8c5"/><circle cx="332" cy="102" r="0.75" fill="#97b8c5"/><circle cx="415" cy="166" r="0.75" fill="#97b8c5"/><circle cx="78" cy="59" r="1.4" fill="#97b8c5"/><circle cx="161" cy="14" r="0.75" fill="#97b8c5"/><circle cx="244" cy="31" r="0.75" fill="#97b8c5"/><circle cx="327" cy="110" r="1.4" fill="#97b8c5"/><circle cx="410" cy="18" r="0.75" fill="#97b8c5"/><circle cx="73" cy="221" r="0.75" fill="#97b8c5"/><circle cx="156" cy="20" r="1.4" fill="#97b8c5"/><circle cx="239" cy="114" r="0.75" fill="#97b8c5"/><circle cx="322" cy="37" r="0.75" fill="#97b8c5"/><circle cx="405" cy="22" r="1.4" fill="#97b8c5"/><circle cx="68" cy="69" r="0.75" fill="#97b8c5"/><circle cx="151" cy="178" r="0.75" fill="#97b8c5"/><circle cx="234" cy="116" r="1.4" fill="#97b8c5"/><circle cx="317" cy="116" r="0.75" fill="#97b8c5"/><circle cx="400" cy="178" r="0.75" fill="#97b8c5"/><circle cx="63" cy="69" r="1.4" fill="#97b8c5"/><circle cx="146" cy="22" r="0.75" fill="#97b8c5"/><circle cx="229" cy="37" r="0.75" fill="#97b8c5"/><circle cx="312" cy="114" r="1.4" fill="#97b8c5"/><circle cx="395" cy="20" r="0.75" fill="#97b8c5"/><circle cx="58" cy="221" r="0.75" fill="#97b8c5"/><circle cx="141" cy="18" r="1.4" fill="#97b8c5"/><circle cx="224" cy="110" r="0.75" fill="#97b8c5"/><circle cx="307" cy="31" r="0.75" fill="#97b8c5"/><circle cx="390" cy="14" r="1.4" fill="#97b8c5"/><circle cx="53" cy="59" r="0.75" fill="#97b8c5"/><circle cx="136" cy="166" r="0.75" fill="#97b8c5"/><circle cx="219" cy="102" r="1.4" fill="#97b8c5"/><circle cx="302" cy="100" r="0.75" fill="#97b8c5"/><circle cx="385" cy="160" r="0.75" fill="#97b8c5"/><circle cx="48" cy="49" r="1.4" fill="#97b8c5"/><circle cx="131" cy="0" r="0.75" fill="#97b8c5"/><circle cx="214" cy="13" r="0.75" fill="#97b8c5"/><circle cx="297" cy="88" r="1.4" fill="#97b8c5"/><circle cx="380" cy="225" r="0.75" fill="#97b8c5"/><circle cx="43" cy="191" r="0.75" fill="#97b8c5"/><circle cx="126" cy="219" r="1.4" fill="#97b8c5"/><circle cx="209" cy="76" r="0.75" fill="#97b8c5"/><circle cx="292" cy="228" r="0.75" fill="#97b8c5"/><circle cx="375" cy="209" r="1.4" fill="#97b8c5"/><circle cx="38" cy="19" r="0.75" fill="#97b8c5"/><circle cx="121" cy="124" r="0.75" fill="#97b8c5"/><circle cx="204" cy="58" r="1.4" fill="#97b8c5"/><circle cx="287" cy="54" r="0.75" fill="#97b8c5"/><circle cx="370" cy="112" r="0.75" fill="#97b8c5"/><circle cx="33" cy="232" r="1.4" fill="#97b8c5"/><circle cx="116" cy="181" r="0.75" fill="#97b8c5"/><circle cx="199" cy="192" r="0.75" fill="#97b8c5"/><circle cx="282" cy="32" r="1.4" fill="#97b8c5"/><circle cx="365" cy="167" r="0.75" fill="#97b8c5"/><circle cx="28" cy="131" r="0.75" fill="#97b8c5"/><circle cx="111" cy="157" r="1.4" fill="#97b8c5"/><circle cx="194" cy="12" r="0.75" fill="#97b8c5"/><circle cx="277" cy="162" r="0.75" fill="#97b8c5"/><circle cx="360" cy="141" r="1.4" fill="#97b8c5"/><circle cx="23" cy="182" r="0.75" fill="#97b8c5"/><circle cx="106" cy="52" r="0.75" fill="#97b8c5"/><circle cx="189" cy="217" r="1.4" fill="#97b8c5"/><circle cx="272" cy="211" r="0.75" fill="#97b8c5"/><circle cx="355" cy="34" r="0.75" fill="#97b8c5"/><circle cx="18" cy="152" r="1.4" fill="#97b8c5"/><circle cx="101" cy="99" r="0.75" fill="#97b8c5"/><circle cx="184" cy="108" r="0.75" fill="#97b8c5"/><circle cx="267" cy="179" r="1.4" fill="#97b8c5"/><circle cx="350" cy="79" r="0.75" fill="#97b8c5"/><circle cx="13" cy="41" r="0.75" fill="#97b8c5"/><circle cx="96" cy="65" r="1.4" fill="#97b8c5"/><circle cx="179" cy="151" r="0.75" fill="#97b8c5"/><circle cx="262" cy="66" r="0.75" fill="#97b8c5"/><circle cx="345" cy="43" r="1.4" fill="#97b8c5"/><circle cx="8" cy="82" r="0.75" fill="#97b8c5"/><circle cx="91" cy="183" r="0.75" fill="#97b8c5"/><circle cx="174" cy="113" r="1.4" fill="#97b8c5"/><circle cx="257" cy="105" r="0.75" fill="#97b8c5"/><circle cx="340" cy="159" r="0.75" fill="#97b8c5"/><circle cx="3" cy="42" r="1.4" fill="#97b8c5"/><circle cx="86" cy="220" r="0.75" fill="#97b8c5"/>
+  <circle cx="103" cy="100" r="64" fill="#8be1df"/>
+  <circle cx="124" cy="87" r="66" fill="#1d3955"/>
+  <path transform="translate(35 47)" fill="#fff3d3" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/><path transform="translate(376 161)" fill="#fff3d3" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/><path transform="translate(166 70)" fill="#fff3d3" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/>
+  <path fill="#50718a" d="M0 198 61 176 114 206 205 194 316 200 376 168 420 189V268H0Z"/>
+  <path fill="#305069" d="M0 179 110 223 160 194 214 210 259 199 300 210 404 174 420 182V268H0Z"/>
+  <g fill="none" stroke="#9bdfdb" stroke-width="2" stroke-dasharray="5 6"><path d="M-20 240 Q100 -50 272 109 T490 225"/><path d="M272 109Q195 196 240 258"/><g stroke="none" stroke-dasharray="none" transform="translate(272 110) rotate(13) scale(1.02)">
+    <path d="M-11 38 0 99 11 38" fill="#ff7c42"/><path d="M-7 37 0 77 7 37" fill="#fff7c0"/>
+    <g stroke="#fff4da" stroke-width="5" fill="none"><path d="M-26 14-50 52m100 0L26 14M14-23l18-29"/>
+    <path stroke="#ffb859" d="M-62 52h24m76 0h24M-17 42h34"/></g><circle cx="32" cy="-52" r="6" fill="#ffb859"/>
+    <path d="M-19 20h38l-6 10 7 10h-40l7-10Z" fill="#93bfd1"/>
+    <circle r="36" fill="#fff4da"/><path d="M-32 16H32L21 30H-21Z" fill="#ffb859"/>
+    <circle r="22" cy="-6" fill="#163550"/><circle r="16" cy="-6" fill="#237997"/>
+    <circle r="5" cx="-6" cy="-12" fill="#abfff4"/><path d="M-42 14h84" stroke="#17233a" stroke-width="5"/></g></g>
+  <path fill="#122339" d="M0 221Q130 206 254 222T420 210V268H0Z"/>
+  <path stroke="#506c7a" stroke-width="2" d="M32 237h35m68-12h31m44 19h76m56-15h49m-303 21h16"/>
+  </svg></section>
+  <div class="rule"><h2>Pick a flight</h2><span class="tag">No installation</span></div>
+  <div class="shelf">
+  <a class="edition" href="../experiments/01-three-futures/"><svg viewBox="0 0 420 268" class="plate" aria-hidden="true" style="background:#233a55">
+  <circle cx="17" cy="0" r="1.4" fill="#97b8c5"/><circle cx="100" cy="49" r="0.75" fill="#97b8c5"/><circle cx="183" cy="160" r="0.75" fill="#97b8c5"/><circle cx="266" cy="100" r="1.4" fill="#97b8c5"/><circle cx="349" cy="102" r="0.75" fill="#97b8c5"/><circle cx="12" cy="166" r="0.75" fill="#97b8c5"/><circle cx="95" cy="59" r="1.4" fill="#97b8c5"/><circle cx="178" cy="14" r="0.75" fill="#97b8c5"/><circle cx="261" cy="31" r="0.75" fill="#97b8c5"/><circle cx="344" cy="110" r="1.4" fill="#97b8c5"/><circle cx="7" cy="18" r="0.75" fill="#97b8c5"/><circle cx="90" cy="221" r="0.75" fill="#97b8c5"/><circle cx="173" cy="20" r="1.4" fill="#97b8c5"/><circle cx="256" cy="114" r="0.75" fill="#97b8c5"/><circle cx="339" cy="37" r="0.75" fill="#97b8c5"/><circle cx="2" cy="22" r="1.4" fill="#97b8c5"/><circle cx="85" cy="69" r="0.75" fill="#97b8c5"/><circle cx="168" cy="178" r="0.75" fill="#97b8c5"/><circle cx="251" cy="116" r="1.4" fill="#97b8c5"/><circle cx="334" cy="116" r="0.75" fill="#97b8c5"/><circle cx="417" cy="178" r="0.75" fill="#97b8c5"/><circle cx="80" cy="69" r="1.4" fill="#97b8c5"/><circle cx="163" cy="22" r="0.75" fill="#97b8c5"/><circle cx="246" cy="37" r="0.75" fill="#97b8c5"/><circle cx="329" cy="114" r="1.4" fill="#97b8c5"/><circle cx="412" cy="20" r="0.75" fill="#97b8c5"/><circle cx="75" cy="221" r="0.75" fill="#97b8c5"/><circle cx="158" cy="18" r="1.4" fill="#97b8c5"/><circle cx="241" cy="110" r="0.75" fill="#97b8c5"/><circle cx="324" cy="31" r="0.75" fill="#97b8c5"/><circle cx="407" cy="14" r="1.4" fill="#97b8c5"/><circle cx="70" cy="59" r="0.75" fill="#97b8c5"/><circle cx="153" cy="166" r="0.75" fill="#97b8c5"/><circle cx="236" cy="102" r="1.4" fill="#97b8c5"/><circle cx="319" cy="100" r="0.75" fill="#97b8c5"/><circle cx="402" cy="160" r="0.75" fill="#97b8c5"/><circle cx="65" cy="49" r="1.4" fill="#97b8c5"/><circle cx="148" cy="0" r="0.75" fill="#97b8c5"/><circle cx="231" cy="13" r="0.75" fill="#97b8c5"/><circle cx="314" cy="88" r="1.4" fill="#97b8c5"/><circle cx="397" cy="225" r="0.75" fill="#97b8c5"/><circle cx="60" cy="191" r="0.75" fill="#97b8c5"/><circle cx="143" cy="219" r="1.4" fill="#97b8c5"/><circle cx="226" cy="76" r="0.75" fill="#97b8c5"/><circle cx="309" cy="228" r="0.75" fill="#97b8c5"/><circle cx="392" cy="209" r="1.4" fill="#97b8c5"/><circle cx="55" cy="19" r="0.75" fill="#97b8c5"/><circle cx="138" cy="124" r="0.75" fill="#97b8c5"/><circle cx="221" cy="58" r="1.4" fill="#97b8c5"/><circle cx="304" cy="54" r="0.75" fill="#97b8c5"/><circle cx="387" cy="112" r="0.75" fill="#97b8c5"/><circle cx="50" cy="232" r="1.4" fill="#97b8c5"/><circle cx="133" cy="181" r="0.75" fill="#97b8c5"/><circle cx="216" cy="192" r="0.75" fill="#97b8c5"/><circle cx="299" cy="32" r="1.4" fill="#97b8c5"/><circle cx="382" cy="167" r="0.75" fill="#97b8c5"/><circle cx="45" cy="131" r="0.75" fill="#97b8c5"/><circle cx="128" cy="157" r="1.4" fill="#97b8c5"/><circle cx="211" cy="12" r="0.75" fill="#97b8c5"/><circle cx="294" cy="162" r="0.75" fill="#97b8c5"/><circle cx="377" cy="141" r="1.4" fill="#97b8c5"/><circle cx="40" cy="182" r="0.75" fill="#97b8c5"/><circle cx="123" cy="52" r="0.75" fill="#97b8c5"/><circle cx="206" cy="217" r="1.4" fill="#97b8c5"/><circle cx="289" cy="211" r="0.75" fill="#97b8c5"/><circle cx="372" cy="34" r="0.75" fill="#97b8c5"/><circle cx="35" cy="152" r="1.4" fill="#97b8c5"/><circle cx="118" cy="99" r="0.75" fill="#97b8c5"/><circle cx="201" cy="108" r="0.75" fill="#97b8c5"/><circle cx="284" cy="179" r="1.4" fill="#97b8c5"/><circle cx="367" cy="79" r="0.75" fill="#97b8c5"/><circle cx="30" cy="41" r="0.75" fill="#97b8c5"/><circle cx="113" cy="65" r="1.4" fill="#97b8c5"/><circle cx="196" cy="151" r="0.75" fill="#97b8c5"/><circle cx="279" cy="66" r="0.75" fill="#97b8c5"/><circle cx="362" cy="43" r="1.4" fill="#97b8c5"/><circle cx="25" cy="82" r="0.75" fill="#97b8c5"/><circle cx="108" cy="183" r="0.75" fill="#97b8c5"/><circle cx="191" cy="113" r="1.4" fill="#97b8c5"/><circle cx="274" cy="105" r="0.75" fill="#97b8c5"/><circle cx="357" cy="159" r="0.75" fill="#97b8c5"/><circle cx="20" cy="42" r="1.4" fill="#97b8c5"/><circle cx="103" cy="220" r="0.75" fill="#97b8c5"/>
+  <circle cx="355" cy="48" r="29" fill="#8be1df"/>
+  <circle cx="367" cy="42" r="27" fill="#233a55"/>
+  <path transform="translate(35 47)" fill="#fff3d3" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/><path transform="translate(376 161)" fill="#fff3d3" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/><path transform="translate(166 70)" fill="#fff3d3" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/>
+  <path fill="#50718a" d="M0 198 61 176 114 206 205 194 316 200 376 168 420 189V268H0Z"/>
+  <path fill="#305069" d="M0 179 110 223 160 194 214 210 259 199 300 210 404 174 420 182V268H0Z"/>
+  <g fill="none" stroke="#9bdfdb" stroke-width="2" stroke-dasharray="5 6"><path d="M210 40Q75 55 74 190M210 40V207M210 40Q340 55 346 190"/><g stroke="none" stroke-dasharray="none" transform="translate(74 128) rotate(20) scale(0.5)">
+    <path d="M-11 38 0 99 11 38" fill="#ff7c42"/><path d="M-7 37 0 77 7 37" fill="#fff7c0"/>
+    <g stroke="#fff4da" stroke-width="5" fill="none"><path d="M-26 14-50 52m100 0L26 14M14-23l18-29"/>
+    <path stroke="#ffb859" d="M-62 52h24m76 0h24M-17 42h34"/></g><circle cx="32" cy="-52" r="6" fill="#ffb859"/>
+    <path d="M-19 20h38l-6 10 7 10h-40l7-10Z" fill="#93bfd1"/>
+    <circle r="36" fill="#fff4da"/><path d="M-32 16H32L21 30H-21Z" fill="#ffb859"/>
+    <circle r="22" cy="-6" fill="#163550"/><circle r="16" cy="-6" fill="#237997"/>
+    <circle r="5" cx="-6" cy="-12" fill="#abfff4"/><path d="M-42 14h84" stroke="#17233a" stroke-width="5"/></g><g stroke="none" stroke-dasharray="none" transform="translate(210 152) rotate(0) scale(0.55)">
+    <path d="M-11 38 0 99 11 38" fill="#ff7c42"/><path d="M-7 37 0 77 7 37" fill="#fff7c0"/>
+    <g stroke="#fff4da" stroke-width="5" fill="none"><path d="M-26 14-50 52m100 0L26 14M14-23l18-29"/>
+    <path stroke="#ffb859" d="M-62 52h24m76 0h24M-17 42h34"/></g><circle cx="32" cy="-52" r="6" fill="#ffb859"/>
+    <path d="M-19 20h38l-6 10 7 10h-40l7-10Z" fill="#93bfd1"/>
+    <circle r="36" fill="#fff4da"/><path d="M-32 16H32L21 30H-21Z" fill="#ffb859"/>
+    <circle r="22" cy="-6" fill="#163550"/><circle r="16" cy="-6" fill="#237997"/>
+    <circle r="5" cx="-6" cy="-12" fill="#abfff4"/><path d="M-42 14h84" stroke="#17233a" stroke-width="5"/></g><g stroke="none" stroke-dasharray="none" transform="translate(343 128) rotate(-20) scale(0.5)">
+    <path d="M-11 38 0 99 11 38" fill="#ff7c42"/><path d="M-7 37 0 77 7 37" fill="#fff7c0"/>
+    <g stroke="#fff4da" stroke-width="5" fill="none"><path d="M-26 14-50 52m100 0L26 14M14-23l18-29"/>
+    <path stroke="#ffb859" d="M-62 52h24m76 0h24M-17 42h34"/></g><circle cx="32" cy="-52" r="6" fill="#ffb859"/>
+    <path d="M-19 20h38l-6 10 7 10h-40l7-10Z" fill="#93bfd1"/>
+    <circle r="36" fill="#fff4da"/><path d="M-32 16H32L21 30H-21Z" fill="#ffb859"/>
+    <circle r="22" cy="-6" fill="#163550"/><circle r="16" cy="-6" fill="#237997"/>
+    <circle r="5" cx="-6" cy="-12" fill="#abfff4"/><path d="M-42 14h84" stroke="#17233a" stroke-width="5"/></g></g>
+  <path fill="#122339" d="M0 221Q130 206 254 222T420 210V268H0Z"/>
+  <path stroke="#506c7a" stroke-width="2" d="M32 237h35m68-12h31m44 19h76m56-15h49m-303 21h16"/>
+  </svg><div class="inset"><div class="tag">01 &nbsp; / &nbsp; Choose</div>
+  <h3>Three futures</h3><p>The engine cuts out when the ship falls too fast. Can you change its mind in midair?</p><strong>Open flight &nbsp; ↗</strong></div></a>
+  <a class="edition" href="../experiments/02-the-missing-landing/"><svg viewBox="0 0 420 268" class="plate" aria-hidden="true" style="background:#304565">
+  <circle cx="34" cy="0" r="1.4" fill="#97b8c5"/><circle cx="117" cy="49" r="0.75" fill="#97b8c5"/><circle cx="200" cy="160" r="0.75" fill="#97b8c5"/><circle cx="283" cy="100" r="1.4" fill="#97b8c5"/><circle cx="366" cy="102" r="0.75" fill="#97b8c5"/><circle cx="29" cy="166" r="0.75" fill="#97b8c5"/><circle cx="112" cy="59" r="1.4" fill="#97b8c5"/><circle cx="195" cy="14" r="0.75" fill="#97b8c5"/><circle cx="278" cy="31" r="0.75" fill="#97b8c5"/><circle cx="361" cy="110" r="1.4" fill="#97b8c5"/><circle cx="24" cy="18" r="0.75" fill="#97b8c5"/><circle cx="107" cy="221" r="0.75" fill="#97b8c5"/><circle cx="190" cy="20" r="1.4" fill="#97b8c5"/><circle cx="273" cy="114" r="0.75" fill="#97b8c5"/><circle cx="356" cy="37" r="0.75" fill="#97b8c5"/><circle cx="19" cy="22" r="1.4" fill="#97b8c5"/><circle cx="102" cy="69" r="0.75" fill="#97b8c5"/><circle cx="185" cy="178" r="0.75" fill="#97b8c5"/><circle cx="268" cy="116" r="1.4" fill="#97b8c5"/><circle cx="351" cy="116" r="0.75" fill="#97b8c5"/><circle cx="14" cy="178" r="0.75" fill="#97b8c5"/><circle cx="97" cy="69" r="1.4" fill="#97b8c5"/><circle cx="180" cy="22" r="0.75" fill="#97b8c5"/><circle cx="263" cy="37" r="0.75" fill="#97b8c5"/><circle cx="346" cy="114" r="1.4" fill="#97b8c5"/><circle cx="9" cy="20" r="0.75" fill="#97b8c5"/><circle cx="92" cy="221" r="0.75" fill="#97b8c5"/><circle cx="175" cy="18" r="1.4" fill="#97b8c5"/><circle cx="258" cy="110" r="0.75" fill="#97b8c5"/><circle cx="341" cy="31" r="0.75" fill="#97b8c5"/><circle cx="4" cy="14" r="1.4" fill="#97b8c5"/><circle cx="87" cy="59" r="0.75" fill="#97b8c5"/><circle cx="170" cy="166" r="0.75" fill="#97b8c5"/><circle cx="253" cy="102" r="1.4" fill="#97b8c5"/><circle cx="336" cy="100" r="0.75" fill="#97b8c5"/><circle cx="419" cy="160" r="0.75" fill="#97b8c5"/><circle cx="82" cy="49" r="1.4" fill="#97b8c5"/><circle cx="165" cy="0" r="0.75" fill="#97b8c5"/><circle cx="248" cy="13" r="0.75" fill="#97b8c5"/><circle cx="331" cy="88" r="1.4" fill="#97b8c5"/><circle cx="414" cy="225" r="0.75" fill="#97b8c5"/><circle cx="77" cy="191" r="0.75" fill="#97b8c5"/><circle cx="160" cy="219" r="1.4" fill="#97b8c5"/><circle cx="243" cy="76" r="0.75" fill="#97b8c5"/><circle cx="326" cy="228" r="0.75" fill="#97b8c5"/><circle cx="409" cy="209" r="1.4" fill="#97b8c5"/><circle cx="72" cy="19" r="0.75" fill="#97b8c5"/><circle cx="155" cy="124" r="0.75" fill="#97b8c5"/><circle cx="238" cy="58" r="1.4" fill="#97b8c5"/><circle cx="321" cy="54" r="0.75" fill="#97b8c5"/><circle cx="404" cy="112" r="0.75" fill="#97b8c5"/><circle cx="67" cy="232" r="1.4" fill="#97b8c5"/><circle cx="150" cy="181" r="0.75" fill="#97b8c5"/><circle cx="233" cy="192" r="0.75" fill="#97b8c5"/><circle cx="316" cy="32" r="1.4" fill="#97b8c5"/><circle cx="399" cy="167" r="0.75" fill="#97b8c5"/><circle cx="62" cy="131" r="0.75" fill="#97b8c5"/><circle cx="145" cy="157" r="1.4" fill="#97b8c5"/><circle cx="228" cy="12" r="0.75" fill="#97b8c5"/><circle cx="311" cy="162" r="0.75" fill="#97b8c5"/><circle cx="394" cy="141" r="1.4" fill="#97b8c5"/><circle cx="57" cy="182" r="0.75" fill="#97b8c5"/><circle cx="140" cy="52" r="0.75" fill="#97b8c5"/><circle cx="223" cy="217" r="1.4" fill="#97b8c5"/><circle cx="306" cy="211" r="0.75" fill="#97b8c5"/><circle cx="389" cy="34" r="0.75" fill="#97b8c5"/><circle cx="52" cy="152" r="1.4" fill="#97b8c5"/><circle cx="135" cy="99" r="0.75" fill="#97b8c5"/><circle cx="218" cy="108" r="0.75" fill="#97b8c5"/><circle cx="301" cy="179" r="1.4" fill="#97b8c5"/><circle cx="384" cy="79" r="0.75" fill="#97b8c5"/><circle cx="47" cy="41" r="0.75" fill="#97b8c5"/><circle cx="130" cy="65" r="1.4" fill="#97b8c5"/><circle cx="213" cy="151" r="0.75" fill="#97b8c5"/><circle cx="296" cy="66" r="0.75" fill="#97b8c5"/><circle cx="379" cy="43" r="1.4" fill="#97b8c5"/><circle cx="42" cy="82" r="0.75" fill="#97b8c5"/><circle cx="125" cy="183" r="0.75" fill="#97b8c5"/><circle cx="208" cy="113" r="1.4" fill="#97b8c5"/><circle cx="291" cy="105" r="0.75" fill="#97b8c5"/><circle cx="374" cy="159" r="0.75" fill="#97b8c5"/><circle cx="37" cy="42" r="1.4" fill="#97b8c5"/><circle cx="120" cy="220" r="0.75" fill="#97b8c5"/>
+  <circle cx="355" cy="48" r="29" fill="#8be1df"/>
+  <circle cx="367" cy="42" r="27" fill="#304565"/>
+  <path transform="translate(35 47)" fill="#fff3d3" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/><path transform="translate(376 161)" fill="#fff3d3" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/><path transform="translate(166 70)" fill="#fff3d3" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/>
+  <path fill="#50718a" d="M0 198 61 176 114 206 205 194 316 200 376 168 420 189V268H0Z"/>
+  <path fill="#305069" d="M0 179 110 223 160 194 214 210 259 199 300 210 404 174 420 182V268H0Z"/>
+  <g fill="none" stroke="#9bdfdb" stroke-width="2" stroke-dasharray="5 6"><path d="M0 54Q223 60 290 207M0 54Q223 60 102 206"/><g stroke="none" stroke-dasharray="none" transform="translate(275 137) rotate(-15) scale(0.64)">
+    <path d="M-11 38 0 99 11 38" fill="#ff7c42"/><path d="M-7 37 0 77 7 37" fill="#fff7c0"/>
+    <g stroke="#fff4da" stroke-width="5" fill="none"><path d="M-26 14-50 52m100 0L26 14M14-23l18-29"/>
+    <path stroke="#ffb859" d="M-62 52h24m76 0h24M-17 42h34"/></g><circle cx="32" cy="-52" r="6" fill="#ffb859"/>
+    <path d="M-19 20h38l-6 10 7 10h-40l7-10Z" fill="#93bfd1"/>
+    <circle r="36" fill="#fff4da"/><path d="M-32 16H32L21 30H-21Z" fill="#ffb859"/>
+    <circle r="22" cy="-6" fill="#163550"/><circle r="16" cy="-6" fill="#237997"/>
+    <circle r="5" cx="-6" cy="-12" fill="#abfff4"/><path d="M-42 14h84" stroke="#17233a" stroke-width="5"/></g><g fill="#fff4da" font-family="monospace" font-size="86"><text x="86" y="170">?</text></g></g>
+  <path fill="#122339" d="M0 221Q130 206 254 222T420 210V268H0Z"/>
+  <path stroke="#506c7a" stroke-width="2" d="M32 237h35m68-12h31m44 19h76m56-15h49m-303 21h16"/>
+  </svg><div class="inset"><div class="tag">02 &nbsp; / &nbsp; Ask again</div>
+  <h3>The missing landing</h3><p>The computer offered one safe landing. Was it the only one?</p><strong>Open flight &nbsp; ↗</strong></div></a>
+  <a class="edition" href="../experiments/03-one-centimetre/"><svg viewBox="0 0 420 268" class="plate" aria-hidden="true" style="background:#294655">
+  <circle cx="51" cy="0" r="1.4" fill="#97b8c5"/><circle cx="134" cy="49" r="0.75" fill="#97b8c5"/><circle cx="217" cy="160" r="0.75" fill="#97b8c5"/><circle cx="300" cy="100" r="1.4" fill="#97b8c5"/><circle cx="383" cy="102" r="0.75" fill="#97b8c5"/><circle cx="46" cy="166" r="0.75" fill="#97b8c5"/><circle cx="129" cy="59" r="1.4" fill="#97b8c5"/><circle cx="212" cy="14" r="0.75" fill="#97b8c5"/><circle cx="295" cy="31" r="0.75" fill="#97b8c5"/><circle cx="378" cy="110" r="1.4" fill="#97b8c5"/><circle cx="41" cy="18" r="0.75" fill="#97b8c5"/><circle cx="124" cy="221" r="0.75" fill="#97b8c5"/><circle cx="207" cy="20" r="1.4" fill="#97b8c5"/><circle cx="290" cy="114" r="0.75" fill="#97b8c5"/><circle cx="373" cy="37" r="0.75" fill="#97b8c5"/><circle cx="36" cy="22" r="1.4" fill="#97b8c5"/><circle cx="119" cy="69" r="0.75" fill="#97b8c5"/><circle cx="202" cy="178" r="0.75" fill="#97b8c5"/><circle cx="285" cy="116" r="1.4" fill="#97b8c5"/><circle cx="368" cy="116" r="0.75" fill="#97b8c5"/><circle cx="31" cy="178" r="0.75" fill="#97b8c5"/><circle cx="114" cy="69" r="1.4" fill="#97b8c5"/><circle cx="197" cy="22" r="0.75" fill="#97b8c5"/><circle cx="280" cy="37" r="0.75" fill="#97b8c5"/><circle cx="363" cy="114" r="1.4" fill="#97b8c5"/><circle cx="26" cy="20" r="0.75" fill="#97b8c5"/><circle cx="109" cy="221" r="0.75" fill="#97b8c5"/><circle cx="192" cy="18" r="1.4" fill="#97b8c5"/><circle cx="275" cy="110" r="0.75" fill="#97b8c5"/><circle cx="358" cy="31" r="0.75" fill="#97b8c5"/><circle cx="21" cy="14" r="1.4" fill="#97b8c5"/><circle cx="104" cy="59" r="0.75" fill="#97b8c5"/><circle cx="187" cy="166" r="0.75" fill="#97b8c5"/><circle cx="270" cy="102" r="1.4" fill="#97b8c5"/><circle cx="353" cy="100" r="0.75" fill="#97b8c5"/><circle cx="16" cy="160" r="0.75" fill="#97b8c5"/><circle cx="99" cy="49" r="1.4" fill="#97b8c5"/><circle cx="182" cy="0" r="0.75" fill="#97b8c5"/><circle cx="265" cy="13" r="0.75" fill="#97b8c5"/><circle cx="348" cy="88" r="1.4" fill="#97b8c5"/><circle cx="11" cy="225" r="0.75" fill="#97b8c5"/><circle cx="94" cy="191" r="0.75" fill="#97b8c5"/><circle cx="177" cy="219" r="1.4" fill="#97b8c5"/><circle cx="260" cy="76" r="0.75" fill="#97b8c5"/><circle cx="343" cy="228" r="0.75" fill="#97b8c5"/><circle cx="6" cy="209" r="1.4" fill="#97b8c5"/><circle cx="89" cy="19" r="0.75" fill="#97b8c5"/><circle cx="172" cy="124" r="0.75" fill="#97b8c5"/><circle cx="255" cy="58" r="1.4" fill="#97b8c5"/><circle cx="338" cy="54" r="0.75" fill="#97b8c5"/><circle cx="1" cy="112" r="0.75" fill="#97b8c5"/><circle cx="84" cy="232" r="1.4" fill="#97b8c5"/><circle cx="167" cy="181" r="0.75" fill="#97b8c5"/><circle cx="250" cy="192" r="0.75" fill="#97b8c5"/><circle cx="333" cy="32" r="1.4" fill="#97b8c5"/><circle cx="416" cy="167" r="0.75" fill="#97b8c5"/><circle cx="79" cy="131" r="0.75" fill="#97b8c5"/><circle cx="162" cy="157" r="1.4" fill="#97b8c5"/><circle cx="245" cy="12" r="0.75" fill="#97b8c5"/><circle cx="328" cy="162" r="0.75" fill="#97b8c5"/><circle cx="411" cy="141" r="1.4" fill="#97b8c5"/><circle cx="74" cy="182" r="0.75" fill="#97b8c5"/><circle cx="157" cy="52" r="0.75" fill="#97b8c5"/><circle cx="240" cy="217" r="1.4" fill="#97b8c5"/><circle cx="323" cy="211" r="0.75" fill="#97b8c5"/><circle cx="406" cy="34" r="0.75" fill="#97b8c5"/><circle cx="69" cy="152" r="1.4" fill="#97b8c5"/><circle cx="152" cy="99" r="0.75" fill="#97b8c5"/><circle cx="235" cy="108" r="0.75" fill="#97b8c5"/><circle cx="318" cy="179" r="1.4" fill="#97b8c5"/><circle cx="401" cy="79" r="0.75" fill="#97b8c5"/><circle cx="64" cy="41" r="0.75" fill="#97b8c5"/><circle cx="147" cy="65" r="1.4" fill="#97b8c5"/><circle cx="230" cy="151" r="0.75" fill="#97b8c5"/><circle cx="313" cy="66" r="0.75" fill="#97b8c5"/><circle cx="396" cy="43" r="1.4" fill="#97b8c5"/><circle cx="59" cy="82" r="0.75" fill="#97b8c5"/><circle cx="142" cy="183" r="0.75" fill="#97b8c5"/><circle cx="225" cy="113" r="1.4" fill="#97b8c5"/><circle cx="308" cy="105" r="0.75" fill="#97b8c5"/><circle cx="391" cy="159" r="0.75" fill="#97b8c5"/><circle cx="54" cy="42" r="1.4" fill="#97b8c5"/><circle cx="137" cy="220" r="0.75" fill="#97b8c5"/>
+  <circle cx="355" cy="48" r="29" fill="#ffb859"/>
+  <circle cx="367" cy="42" r="27" fill="#294655"/>
+  <path transform="translate(35 47)" fill="#fff3d3" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/><path transform="translate(376 161)" fill="#fff3d3" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/><path transform="translate(166 70)" fill="#fff3d3" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/>
+  <path fill="#50718a" d="M0 198 61 176 114 206 205 194 316 200 376 168 420 189V268H0Z"/>
+  <path fill="#305069" d="M0 179 110 223 160 194 214 210 259 199 300 210 404 174 420 182V268H0Z"/>
+  <g fill="none" stroke="#9bdfdb" stroke-width="2" stroke-dasharray="5 6"><g stroke-dasharray="none"><path d="M128 50H46V202h82M46 88h38m-38 38h38m-38 38h38"/><g stroke="none" stroke-dasharray="none" transform="translate(248 112) rotate(0) scale(0.78)">
+    <path d="M-11 38 0 99 11 38" fill="#ff7c42"/><path d="M-7 37 0 77 7 37" fill="#fff7c0"/>
+    <g stroke="#fff4da" stroke-width="5" fill="none"><path d="M-26 14-50 52m100 0L26 14M14-23l18-29"/>
+    <path stroke="#ffb859" d="M-62 52h24m76 0h24M-17 42h34"/></g><circle cx="32" cy="-52" r="6" fill="#ffb859"/>
+    <path d="M-19 20h38l-6 10 7 10h-40l7-10Z" fill="#93bfd1"/>
+    <circle r="36" fill="#fff4da"/><path d="M-32 16H32L21 30H-21Z" fill="#ffb859"/>
+    <circle r="22" cy="-6" fill="#163550"/><circle r="16" cy="-6" fill="#237997"/>
+    <circle r="5" cx="-6" cy="-12" fill="#abfff4"/><path d="M-42 14h84" stroke="#17233a" stroke-width="5"/></g></g></g>
+  <path fill="#122339" d="M0 221Q130 206 254 222T420 210V268H0Z"/>
+  <path stroke="#506c7a" stroke-width="2" d="M32 237h35m68-12h31m44 19h76m56-15h49m-303 21h16"/>
+  </svg><div class="inset"><div class="tag">03 &nbsp; / &nbsp; Find the edge</div>
+  <h3>One centimetre</h3><p>Both engines are already at full thrust. Can a centimetre buy another moment to brake?</p><strong>Open flight &nbsp; ↗</strong></div></a>
+  <a class="edition" href="../experiments/04-two-lines/"><svg viewBox="0 0 420 268" class="plate" aria-hidden="true" style="background:#193954">
+  <circle cx="68" cy="0" r="1.4" fill="#97b8c5"/><circle cx="151" cy="49" r="0.75" fill="#97b8c5"/><circle cx="234" cy="160" r="0.75" fill="#97b8c5"/><circle cx="317" cy="100" r="1.4" fill="#97b8c5"/><circle cx="400" cy="102" r="0.75" fill="#97b8c5"/><circle cx="63" cy="166" r="0.75" fill="#97b8c5"/><circle cx="146" cy="59" r="1.4" fill="#97b8c5"/><circle cx="229" cy="14" r="0.75" fill="#97b8c5"/><circle cx="312" cy="31" r="0.75" fill="#97b8c5"/><circle cx="395" cy="110" r="1.4" fill="#97b8c5"/><circle cx="58" cy="18" r="0.75" fill="#97b8c5"/><circle cx="141" cy="221" r="0.75" fill="#97b8c5"/><circle cx="224" cy="20" r="1.4" fill="#97b8c5"/><circle cx="307" cy="114" r="0.75" fill="#97b8c5"/><circle cx="390" cy="37" r="0.75" fill="#97b8c5"/><circle cx="53" cy="22" r="1.4" fill="#97b8c5"/><circle cx="136" cy="69" r="0.75" fill="#97b8c5"/><circle cx="219" cy="178" r="0.75" fill="#97b8c5"/><circle cx="302" cy="116" r="1.4" fill="#97b8c5"/><circle cx="385" cy="116" r="0.75" fill="#97b8c5"/><circle cx="48" cy="178" r="0.75" fill="#97b8c5"/><circle cx="131" cy="69" r="1.4" fill="#97b8c5"/><circle cx="214" cy="22" r="0.75" fill="#97b8c5"/><circle cx="297" cy="37" r="0.75" fill="#97b8c5"/><circle cx="380" cy="114" r="1.4" fill="#97b8c5"/><circle cx="43" cy="20" r="0.75" fill="#97b8c5"/><circle cx="126" cy="221" r="0.75" fill="#97b8c5"/><circle cx="209" cy="18" r="1.4" fill="#97b8c5"/><circle cx="292" cy="110" r="0.75" fill="#97b8c5"/><circle cx="375" cy="31" r="0.75" fill="#97b8c5"/><circle cx="38" cy="14" r="1.4" fill="#97b8c5"/><circle cx="121" cy="59" r="0.75" fill="#97b8c5"/><circle cx="204" cy="166" r="0.75" fill="#97b8c5"/><circle cx="287" cy="102" r="1.4" fill="#97b8c5"/><circle cx="370" cy="100" r="0.75" fill="#97b8c5"/><circle cx="33" cy="160" r="0.75" fill="#97b8c5"/><circle cx="116" cy="49" r="1.4" fill="#97b8c5"/><circle cx="199" cy="0" r="0.75" fill="#97b8c5"/><circle cx="282" cy="13" r="0.75" fill="#97b8c5"/><circle cx="365" cy="88" r="1.4" fill="#97b8c5"/><circle cx="28" cy="225" r="0.75" fill="#97b8c5"/><circle cx="111" cy="191" r="0.75" fill="#97b8c5"/><circle cx="194" cy="219" r="1.4" fill="#97b8c5"/><circle cx="277" cy="76" r="0.75" fill="#97b8c5"/><circle cx="360" cy="228" r="0.75" fill="#97b8c5"/><circle cx="23" cy="209" r="1.4" fill="#97b8c5"/><circle cx="106" cy="19" r="0.75" fill="#97b8c5"/><circle cx="189" cy="124" r="0.75" fill="#97b8c5"/><circle cx="272" cy="58" r="1.4" fill="#97b8c5"/><circle cx="355" cy="54" r="0.75" fill="#97b8c5"/><circle cx="18" cy="112" r="0.75" fill="#97b8c5"/><circle cx="101" cy="232" r="1.4" fill="#97b8c5"/><circle cx="184" cy="181" r="0.75" fill="#97b8c5"/><circle cx="267" cy="192" r="0.75" fill="#97b8c5"/><circle cx="350" cy="32" r="1.4" fill="#97b8c5"/><circle cx="13" cy="167" r="0.75" fill="#97b8c5"/><circle cx="96" cy="131" r="0.75" fill="#97b8c5"/><circle cx="179" cy="157" r="1.4" fill="#97b8c5"/><circle cx="262" cy="12" r="0.75" fill="#97b8c5"/><circle cx="345" cy="162" r="0.75" fill="#97b8c5"/><circle cx="8" cy="141" r="1.4" fill="#97b8c5"/><circle cx="91" cy="182" r="0.75" fill="#97b8c5"/><circle cx="174" cy="52" r="0.75" fill="#97b8c5"/><circle cx="257" cy="217" r="1.4" fill="#97b8c5"/><circle cx="340" cy="211" r="0.75" fill="#97b8c5"/><circle cx="3" cy="34" r="0.75" fill="#97b8c5"/><circle cx="86" cy="152" r="1.4" fill="#97b8c5"/><circle cx="169" cy="99" r="0.75" fill="#97b8c5"/><circle cx="252" cy="108" r="0.75" fill="#97b8c5"/><circle cx="335" cy="179" r="1.4" fill="#97b8c5"/><circle cx="418" cy="79" r="0.75" fill="#97b8c5"/><circle cx="81" cy="41" r="0.75" fill="#97b8c5"/><circle cx="164" cy="65" r="1.4" fill="#97b8c5"/><circle cx="247" cy="151" r="0.75" fill="#97b8c5"/><circle cx="330" cy="66" r="0.75" fill="#97b8c5"/><circle cx="413" cy="43" r="1.4" fill="#97b8c5"/><circle cx="76" cy="82" r="0.75" fill="#97b8c5"/><circle cx="159" cy="183" r="0.75" fill="#97b8c5"/><circle cx="242" cy="113" r="1.4" fill="#97b8c5"/><circle cx="325" cy="105" r="0.75" fill="#97b8c5"/><circle cx="408" cy="159" r="0.75" fill="#97b8c5"/><circle cx="71" cy="42" r="1.4" fill="#97b8c5"/><circle cx="154" cy="220" r="0.75" fill="#97b8c5"/>
+  <circle cx="355" cy="48" r="29" fill="#8be1df"/>
+  <circle cx="367" cy="42" r="27" fill="#193954"/>
+  <path transform="translate(35 47)" fill="#fff3d3" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/><path transform="translate(376 161)" fill="#fff3d3" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/><path transform="translate(166 70)" fill="#fff3d3" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/>
+  <path fill="#50718a" d="M0 198 61 176 114 206 205 194 316 200 376 168 420 189V268H0Z"/>
+  <path fill="#305069" d="M0 179 110 223 160 194 214 210 259 199 300 210 404 174 420 182V268H0Z"/>
+  <g fill="none" stroke="#9bdfdb" stroke-width="2" stroke-dasharray="5 6"><path d="M96 76h55L267 179h60m-231 0h55L267 76h60"/><g stroke="none" stroke-dasharray="none" transform="translate(119 103) rotate(0) scale(0.56)">
+    <path d="M-11 38 0 99 11 38" fill="#ff7c42"/><path d="M-7 37 0 77 7 37" fill="#fff7c0"/>
+    <g stroke="#fff4da" stroke-width="5" fill="none"><path d="M-26 14-50 52m100 0L26 14M14-23l18-29"/>
+    <path stroke="#ffb859" d="M-62 52h24m76 0h24M-17 42h34"/></g><circle cx="32" cy="-52" r="6" fill="#ffb859"/>
+    <path d="M-19 20h38l-6 10 7 10h-40l7-10Z" fill="#93bfd1"/>
+    <circle r="36" fill="#fff4da"/><path d="M-32 16H32L21 30H-21Z" fill="#ffb859"/>
+    <circle r="22" cy="-6" fill="#163550"/><circle r="16" cy="-6" fill="#237997"/>
+    <circle r="5" cx="-6" cy="-12" fill="#abfff4"/><path d="M-42 14h84" stroke="#17233a" stroke-width="5"/></g><g stroke="none" stroke-dasharray="none" transform="translate(309 149) rotate(0) scale(0.56)">
+    <path d="M-11 38 0 99 11 38" fill="#ff7c42"/><path d="M-7 37 0 77 7 37" fill="#fff7c0"/>
+    <g stroke="#fff4da" stroke-width="5" fill="none"><path d="M-26 14-50 52m100 0L26 14M14-23l18-29"/>
+    <path stroke="#ffb859" d="M-62 52h24m76 0h24M-17 42h34"/></g><circle cx="32" cy="-52" r="6" fill="#ffb859"/>
+    <path d="M-19 20h38l-6 10 7 10h-40l7-10Z" fill="#93bfd1"/>
+    <circle r="36" fill="#fff4da"/><path d="M-32 16H32L21 30H-21Z" fill="#ffb859"/>
+    <circle r="22" cy="-6" fill="#163550"/><circle r="16" cy="-6" fill="#237997"/>
+    <circle r="5" cx="-6" cy="-12" fill="#abfff4"/><path d="M-42 14h84" stroke="#17233a" stroke-width="5"/></g></g>
+  <path fill="#122339" d="M0 221Q130 206 254 222T420 210V268H0Z"/>
+  <path stroke="#506c7a" stroke-width="2" d="M32 237h35m68-12h31m44 19h76m56-15h49m-303 21h16"/>
+  </svg><div class="inset"><div class="tag">04 &nbsp; / &nbsp; Change the rule</div>
+  <h3>Two lines</h3><p>The same ship. The same thrust. Does it matter which line runs first?</p><strong>Open flight &nbsp; ↗</strong></div></a></div>
+  <div class="notes"><section><h2>One link, one flight.</h2><p>Bookmark any chapter. Each opens its own starting program. Reset returns to that chapter; it never loads a newer experiment. Your edits last only in this page.</p></section>
+  <section><h2>Real code, not a film.</h2><p>The cover is illustrated. The flights are drawn by the C++ you can edit. Use a recent Chromium browser with WebAssembly. The first compile per page downloads 7.8 MB. The code stays in your browser.</p></section></div></main><footer><span>After <a href="https://x.com/catethos/status/2137477362040332665">@catethos</a>’s question about fixing a spacecraft in flight.</span>
+<span>C++ / FTLC 0.5.1 &nbsp; <a href="../ftlc-license.txt">License</a> &nbsp; <a href="../journey/manifest.json">File hashes</a></span></footer></body></html>
